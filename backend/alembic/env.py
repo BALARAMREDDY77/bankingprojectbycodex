@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.config.settings import get_settings
 from app.db.base import Base
+import app.models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

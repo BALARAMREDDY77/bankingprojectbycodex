@@ -37,6 +37,24 @@ class Settings(BaseSettings):
     redis_port: int = Field(default=6379, alias="REDIS_PORT")
     redis_db: int = Field(default=0, alias="REDIS_DB")
 
+    jwt_secret_key: str = Field(default="change-me-in-production", alias="JWT_SECRET_KEY")
+    jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
+    access_token_ttl_minutes: int = Field(default=15, alias="ACCESS_TOKEN_TTL_MINUTES")
+    refresh_token_ttl_days: int = Field(default=7, alias="REFRESH_TOKEN_TTL_DAYS")
+    session_idle_timeout_minutes: int = Field(default=30, alias="SESSION_IDLE_TIMEOUT_MINUTES")
+    csrf_cookie_name: str = Field(default="csrf_token", alias="CSRF_COOKIE_NAME")
+    csrf_header_name: str = Field(default="X-CSRF-Token", alias="CSRF_HEADER_NAME")
+    secure_cookie: bool = Field(default=False, alias="SECURE_COOKIE")
+    rate_limit_requests: int = Field(default=120, alias="RATE_LIMIT_REQUESTS")
+    rate_limit_window_seconds: int = Field(default=60, alias="RATE_LIMIT_WINDOW_SECONDS")
+    max_login_attempts: int = Field(default=5, alias="MAX_LOGIN_ATTEMPTS")
+    login_lockout_seconds: int = Field(default=900, alias="LOGIN_LOCKOUT_SECONDS")
+    max_upload_size_bytes: int = Field(default=10_485_760, alias="MAX_UPLOAD_SIZE_BYTES")
+    allowed_upload_content_types_raw: str = Field(
+        default="application/pdf,image/jpeg,image/png,text/plain",
+        alias="ALLOWED_UPLOAD_CONTENT_TYPES",
+    )
+
     @computed_field
     @property
     def cors_origins(self) -> list[str]:
@@ -55,6 +73,15 @@ class Settings(BaseSettings):
     @property
     def redis_url(self) -> str:
         return f"redis://{self.redis_host}:{self.redis_port}/{self.redis_db}"
+
+    @computed_field
+    @property
+    def allowed_upload_content_types(self) -> list[str]:
+        return [
+            content_type.strip()
+            for content_type in self.allowed_upload_content_types_raw.split(",")
+            if content_type.strip()
+        ]
 
 
 @lru_cache

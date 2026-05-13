@@ -27,11 +27,16 @@ scripts/     Operational scripts reserved for later phases
 - `app/config`: environment-aware settings and secure configuration loading.
 - `app/core`: dependency wiring, lifespan events, Redis client preparation.
 - `app/api`: API-first versioned routers under `/api/v1`.
+- `app/modules/auth`: JWT authentication, refresh-token rotation, RBAC dependencies,
+  Redis-backed sessions, brute-force protection, and suspicious-login detection.
+- `app/security`: password hashing, token utilities, upload validation, and malware scan placeholders.
+- `app/audit`: structured security audit event persistence.
 - `app/modules`: domain-driven module boundaries. `base` is the template only.
 - `app/db`: async SQLAlchemy engine, sessions, and Alembic metadata.
 - `app/exceptions`: application exception hierarchy and global handlers.
 - `app/logging`: structured JSON logging setup.
-- `app/middleware`: correlation ID and rate-limit preparation.
+- `app/middleware`: correlation IDs, Redis rate limiting, CSRF protection, secure headers,
+  and request validation.
 - `app/services` and `app/repositories`: service and persistence abstraction layers.
 
 ## Frontend Modules
@@ -82,6 +87,27 @@ commit real secrets.
 - `POSTGRES_*`: PostgreSQL database, user, password, host, and port.
 - `REDIS_*`: Redis host, port, and logical DB.
 - `VITE_API_BASE_URL`: frontend API base URL.
+- `JWT_SECRET_KEY`: signing key for access tokens. Use a secret manager outside local dev.
+- `ACCESS_TOKEN_TTL_MINUTES` and `REFRESH_TOKEN_TTL_DAYS`: token lifetime policy.
+- `MAX_LOGIN_ATTEMPTS` and `LOGIN_LOCKOUT_SECONDS`: brute-force controls.
+- `RATE_LIMIT_REQUESTS` and `RATE_LIMIT_WINDOW_SECONDS`: Redis-backed rate limit policy.
+- `ALLOWED_UPLOAD_CONTENT_TYPES` and `MAX_UPLOAD_SIZE_BYTES`: secure upload validation policy.
+
+## Authentication And Security
+
+Phase 2 adds banking-grade authentication foundations without implementing business workflows.
+Available APIs live under `/api/v1/auth`:
+
+- `POST /login`: validates credentials, records audit events, detects suspicious IP changes,
+  creates a Redis session, and returns JWT access plus refresh tokens.
+- `POST /refresh`: rotates refresh tokens and revokes the token family if reuse is detected.
+- `POST /logout`: invalidates the Redis session, blacklists the active access token, and revokes
+  the supplied refresh token.
+- `GET /me`: returns the authenticated principal.
+
+RBAC is exposed through FastAPI dependencies and service-layer decorators for the roles
+`customer`, `employee`, `admin`, and `fraud_reviewer`. Users are expected to be provisioned by
+an administrative process in a later phase; no registration UI or banking business flow is included.
 
 ## Engineering Notes
 

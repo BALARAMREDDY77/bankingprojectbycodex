@@ -7,6 +7,10 @@ from app.core.lifespan import lifespan
 from app.exceptions.handlers import register_exception_handlers
 from app.logging.setup import configure_logging
 from app.middleware.correlation import CorrelationIdMiddleware
+from app.middleware.csrf import CsrfProtectionMiddleware
+from app.middleware.rate_limit import RateLimitMiddleware
+from app.middleware.request_validation import RequestValidationMiddleware
+from app.middleware.security_headers import SecurityHeadersMiddleware
 
 
 def create_app() -> FastAPI:
@@ -24,6 +28,10 @@ def create_app() -> FastAPI:
     )
 
     app.add_middleware(CorrelationIdMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware)
+    app.add_middleware(RequestValidationMiddleware)
+    app.add_middleware(CsrfProtectionMiddleware)
+    app.add_middleware(RateLimitMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
