@@ -11,7 +11,9 @@ from app.modules.orchestration.schemas.state import (
     OrchestrationResult,
     OrchestrationState,
 )
+from app.modules.banking_agents.services.orchestration_adapter import register_banking_agents
 from app.modules.orchestration.services.lifecycle import GraphLifecycleManager
+from app.modules.orchestration.services.default_agents import build_default_agent_registry
 from app.modules.orchestration.services.tracing import OrchestrationTracingService
 
 
@@ -19,7 +21,8 @@ class OrchestratorEngine:
     def __init__(self, session: AsyncSession, settings: Settings) -> None:
         self._session = session
         self._settings = settings
-        self._lifecycle = GraphLifecycleManager(settings)
+        registry = register_banking_agents(build_default_agent_registry(), session, settings)
+        self._lifecycle = GraphLifecycleManager(settings, registry)
         self._tracing = OrchestrationTracingService(session)
 
     async def run(

@@ -41,3 +41,26 @@ class WorkflowRegistry:
                 timeout_seconds=self._settings.orchestration_default_timeout_seconds,
             )
         )
+        self.register(
+            WorkflowDefinition(
+                name="banking_agent_review",
+                entry_agent="kyc_verification",
+                agent_sequence=[
+                    "kyc_verification",
+                    "fraud_detection",
+                    "transaction_analysis",
+                    "risk_scoring",
+                    "customer_support",
+                    "report_generation",
+                ],
+                parallel_agents=[],
+                retry_policy=RetryPolicy(
+                    max_attempts=self._settings.orchestration_max_retries,
+                    backoff_seconds=self._settings.orchestration_retry_backoff_seconds,
+                ),
+                fallback_policy=FallbackPolicy(
+                    confidence_threshold=self._settings.orchestration_confidence_threshold,
+                ),
+                timeout_seconds=self._settings.orchestration_default_timeout_seconds,
+            )
+        )

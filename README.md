@@ -186,6 +186,37 @@ The orchestration APIs are:
 The default `deterministic_foundation` workflow is intentionally generic. Domain-specific banking,
 fraud, loan, or document agents should be registered in later phases as separate modules.
 
+## Banking AI Agents
+
+Phase 7 adds production-shaped banking AI agent services using simulated banking logic only:
+
+- KYC Verification Agent
+- Fraud Detection Agent
+- Transaction Analysis Agent
+- Risk Scoring Agent
+- Customer Support Agent
+- Report Generation Agent
+
+Each agent returns a typed Pydantic output with confidence scoring, explainability, escalation
+metadata, multilingual context fields, bank-specific context, guardrail flags, and structured
+data. Agents use secure deterministic prompt templates, isolated simulated tools, prompt injection
+checks, hallucination mitigation notes, and RAG retrieval hooks.
+
+Direct agent API:
+
+```text
+POST /api/v1/banking-agents/{agent_name}/run
+```
+
+Orchestration workflow:
+
+```text
+POST /api/v1/orchestration/run
+workflow_name = banking_agent_review
+```
+
+No fake banking integrations are included.
+
 ## Engineering Notes
 
 This phase intentionally does not implement authentication, authorization, banking workflows,
