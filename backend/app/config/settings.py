@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     postgres_password: str = Field(default="change-me", alias="POSTGRES_PASSWORD")
     postgres_host: str = Field(default="localhost", alias="POSTGRES_HOST")
     postgres_port: int = Field(default=5432, alias="POSTGRES_PORT")
+    postgres_pool_size: int = Field(default=10, alias="POSTGRES_POOL_SIZE")
+    postgres_max_overflow: int = Field(default=20, alias="POSTGRES_MAX_OVERFLOW")
+    postgres_pool_timeout_seconds: int = Field(default=30, alias="POSTGRES_POOL_TIMEOUT_SECONDS")
+    postgres_pool_recycle_seconds: int = Field(default=1800, alias="POSTGRES_POOL_RECYCLE_SECONDS")
 
     redis_host: str = Field(default="localhost", alias="REDIS_HOST")
     redis_port: int = Field(default=6379, alias="REDIS_PORT")

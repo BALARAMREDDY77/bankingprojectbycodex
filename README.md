@@ -85,6 +85,8 @@ commit real secrets.
 - `APP_ENV`: `development`, `staging`, `production`, or `test`.
 - `APP_CORS_ORIGINS`: comma-separated allowed origins.
 - `POSTGRES_*`: PostgreSQL database, user, password, host, and port.
+- `POSTGRES_POOL_SIZE`, `POSTGRES_MAX_OVERFLOW`, `POSTGRES_POOL_TIMEOUT_SECONDS`,
+  `POSTGRES_POOL_RECYCLE_SECONDS`: async SQLAlchemy connection pool controls.
 - `REDIS_*`: Redis host, port, and logical DB.
 - `VITE_API_BASE_URL`: frontend API base URL.
 - `JWT_SECRET_KEY`: signing key for access tokens. Use a secret manager outside local dev.
@@ -108,6 +110,24 @@ Available APIs live under `/api/v1/auth`:
 RBAC is exposed through FastAPI dependencies and service-layer decorators for the roles
 `customer`, `employee`, `admin`, and `fraud_reviewer`. Users are expected to be provisioned by
 an administrative process in a later phase; no registration UI or banking business flow is included.
+
+## Database Architecture
+
+Phase 3 adds normalized PostgreSQL models and migrations for:
+
+- `users`, `banks`, `loan_applications`, `uploaded_documents`, `fraud_reports`
+- `ai_reports`, `chat_history`, `alerts`, `transactions`, `audit_logs`
+- `agent_traces`, `system_metrics`
+
+The SQLAlchemy layer uses UUID primary keys, timestamp tracking, soft-delete fields where
+appropriate, audit actor fields, relationship mappings, and targeted indexes for high-volume
+queries. Repositories are async-first and soft-delete aware by default.
+
+Run migrations from the backend folder:
+
+```bash
+alembic upgrade head
+```
 
 ## Engineering Notes
 
