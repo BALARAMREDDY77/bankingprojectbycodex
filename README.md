@@ -164,6 +164,28 @@ Phase 5 adds the scalable RAG substrate without business agents or LangGraph wor
 The backend retrieval endpoint is `POST /api/v1/rag/retrieve`. It is intended as an API-layer
 foundation for later product workflows, not as a frontend dashboard or autonomous agent.
 
+## LangGraph Orchestration
+
+Phase 6 adds centralized async orchestration without business dashboards:
+
+- typed graph state and structured orchestration outputs
+- modular agent registration
+- deterministic workflow definitions
+- LangGraph lifecycle management and compiled graph caching
+- retry and fallback policy services
+- guardrail hooks and confidence scoring
+- parallel execution support in workflow definitions
+- tracing through the existing `agent_traces` table
+- streaming orchestration updates via NDJSON
+
+The orchestration APIs are:
+
+- `POST /api/v1/orchestration/run`
+- `POST /api/v1/orchestration/stream`
+
+The default `deterministic_foundation` workflow is intentionally generic. Domain-specific banking,
+fraud, loan, or document agents should be registered in later phases as separate modules.
+
 ## Engineering Notes
 
 This phase intentionally does not implement authentication, authorization, banking workflows,

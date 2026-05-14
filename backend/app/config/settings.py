@@ -71,6 +71,16 @@ class Settings(BaseSettings):
     retrieval_semantic_weight: float = Field(default=0.65, alias="RETRIEVAL_SEMANTIC_WEIGHT")
     retrieval_bm25_weight: float = Field(default=0.35, alias="RETRIEVAL_BM25_WEIGHT")
     retrieval_rerank_weight: float = Field(default=0.15, alias="RETRIEVAL_RERANK_WEIGHT")
+    orchestration_default_timeout_seconds: int = Field(
+        default=120, alias="ORCHESTRATION_DEFAULT_TIMEOUT_SECONDS"
+    )
+    orchestration_max_retries: int = Field(default=2, alias="ORCHESTRATION_MAX_RETRIES")
+    orchestration_retry_backoff_seconds: float = Field(
+        default=0.5, alias="ORCHESTRATION_RETRY_BACKOFF_SECONDS"
+    )
+    orchestration_confidence_threshold: float = Field(
+        default=0.7, alias="ORCHESTRATION_CONFIDENCE_THRESHOLD"
+    )
 
     @computed_field
     @property
