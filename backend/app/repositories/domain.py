@@ -1,5 +1,7 @@
 from uuid import UUID
 
+from sqlalchemy import func, select
+
 from app.models.domain import (
     AIReport,
     AgentTrace,
@@ -37,6 +39,25 @@ class LoanApplicationRepository(BaseRepository[LoanApplication]):
 
 class UploadedDocumentRepository(BaseRepository[UploadedDocument]):
     model = UploadedDocument
+
+    async def next_version(self, parent_document_id: UUID | None, checksum_sha256: str) -> int:
+        if parent_document_id is None:
+            result = await self._session.execute(
+                select(func.count()).select_from(UploadedDocument).where(
+                    UploadedDocument.checksum_sha256 == checksum_sha256,
+                    UploadedDocument.deleted_at.is_(None),
+                )
+            )
+            return int(result.scalar_one()) + 1
+
+        result = await self._session.execute(
+            select(func.max(UploadedDocument.version_number)).where(
+                UploadedDocument.parent_document_id == parent_document_id,
+                UploadedDocument.deleted_at.is_(None),
+            )
+        )
+        current = result.scalar_one_or_none() or 0
+        return int(current) + 1
 
 
 class FraudReportRepository(BaseRepository[FraudReport]):

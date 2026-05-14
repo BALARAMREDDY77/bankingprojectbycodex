@@ -55,9 +55,15 @@ class Settings(BaseSettings):
     login_lockout_seconds: int = Field(default=900, alias="LOGIN_LOCKOUT_SECONDS")
     max_upload_size_bytes: int = Field(default=10_485_760, alias="MAX_UPLOAD_SIZE_BYTES")
     allowed_upload_content_types_raw: str = Field(
-        default="application/pdf,image/jpeg,image/png,text/plain",
+        default="application/pdf,image/jpeg,image/png",
         alias="ALLOWED_UPLOAD_CONTENT_TYPES",
     )
+    document_storage_root: str = Field(default="./var/documents", alias="DOCUMENT_STORAGE_ROOT")
+    ocr_languages: str = Field(default="eng+hin", alias="OCR_LANGUAGES")
+    ocr_render_dpi: int = Field(default=300, alias="OCR_RENDER_DPI")
+    document_chunk_size: int = Field(default=1200, alias="DOCUMENT_CHUNK_SIZE")
+    document_chunk_overlap: int = Field(default=150, alias="DOCUMENT_CHUNK_OVERLAP")
+    document_processing_max_retries: int = Field(default=3, alias="DOCUMENT_PROCESSING_MAX_RETRIES")
 
     @computed_field
     @property

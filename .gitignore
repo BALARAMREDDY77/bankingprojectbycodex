@@ -19,3 +19,4 @@ coverage/
 *.log
 postgres-data/
 redis-data/
+var/

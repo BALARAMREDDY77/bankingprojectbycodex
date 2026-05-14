@@ -12,9 +12,19 @@ class LoanApplicationStatus(StrEnum):
 
 class DocumentStatus(StrEnum):
     PENDING_SCAN = "pending_scan"
+    PROCESSING = "processing"
     ACCEPTED = "accepted"
     REJECTED = "rejected"
     QUARANTINED = "quarantined"
+    FAILED = "failed"
+
+
+class DocumentType(StrEnum):
+    AADHAAR = "aadhaar"
+    PAN = "pan"
+    SALARY_SLIP = "salary_slip"
+    BANK_STATEMENT = "bank_statement"
+    LOAN_APPLICATION_PDF = "loan_application_pdf"
 
 
 class FraudReportStatus(StrEnum):

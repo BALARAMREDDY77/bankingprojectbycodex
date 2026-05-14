@@ -94,6 +94,10 @@ commit real secrets.
 - `MAX_LOGIN_ATTEMPTS` and `LOGIN_LOCKOUT_SECONDS`: brute-force controls.
 - `RATE_LIMIT_REQUESTS` and `RATE_LIMIT_WINDOW_SECONDS`: Redis-backed rate limit policy.
 - `ALLOWED_UPLOAD_CONTENT_TYPES` and `MAX_UPLOAD_SIZE_BYTES`: secure upload validation policy.
+- `DOCUMENT_STORAGE_ROOT`: local root for raw and processed document artifacts.
+- `OCR_LANGUAGES` and `OCR_RENDER_DPI`: Tesseract OCR language pack and scanned PDF render policy.
+- `DOCUMENT_CHUNK_SIZE`, `DOCUMENT_CHUNK_OVERLAP`, `DOCUMENT_PROCESSING_MAX_RETRIES`:
+  ingestion pipeline chunking and retry controls.
 
 ## Authentication And Security
 
@@ -128,6 +132,23 @@ Run migrations from the backend folder:
 ```bash
 alembic upgrade head
 ```
+
+## Document Ingestion
+
+Phase 4 adds an enterprise document pipeline for Aadhaar, PAN, salary slips, bank statements,
+and loan application PDFs:
+
+```text
+Upload -> Validation -> OCR -> Cleaning -> Metadata extraction -> Chunking -> Embedding preparation
+```
+
+The upload API is available at `POST /api/v1/documents/upload` and requires authentication.
+Uploaded files are validated by content type and size, passed through a malware-scan placeholder,
+stored through the file storage abstraction, and processed asynchronously in a background worker.
+
+OCR supports native PDFs through `pdfplumber`, scanned/image PDFs through `PyMuPDF` rendering,
+and image documents through Tesseract. The pipeline stores derived text, chunks, and embedding
+preparation payloads as artifacts rather than implementing RAG retrieval or AI orchestration.
 
 ## Engineering Notes
 

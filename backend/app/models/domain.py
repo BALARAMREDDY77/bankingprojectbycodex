@@ -13,6 +13,7 @@ from app.models.enums import (
     AlertStatus,
     ChatRole,
     DocumentStatus,
+    DocumentType,
     FraudReportStatus,
     LoanApplicationStatus,
     Severity,
@@ -71,10 +72,18 @@ class UploadedDocument(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Aud
     __table_args__ = (
         Index("ix_uploaded_documents_user_status", "user_id", "status"),
         Index("ix_uploaded_documents_loan", "loan_application_id"),
+        Index("ix_uploaded_documents_parent_version", "parent_document_id", "version_number"),
     )
 
     user_id: Mapped[PyUUID] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
     loan_application_id: Mapped[PyUUID | None] = mapped_column(ForeignKey("loan_applications.id"))
+    parent_document_id: Mapped[PyUUID | None] = mapped_column(
+        ForeignKey("uploaded_documents.id"), index=True
+    )
+    document_type: Mapped[DocumentType] = mapped_column(
+        Enum(DocumentType, name="document_type"), nullable=False
+    )
+    version_number: Mapped[int] = mapped_column(nullable=False, default=1)
     storage_key: Mapped[str] = mapped_column(String(512), unique=True, nullable=False)
     original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
     content_type: Mapped[str] = mapped_column(String(128), nullable=False)
@@ -86,9 +95,17 @@ class UploadedDocument(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Aud
         default=DocumentStatus.PENDING_SCAN,
     )
     scan_metadata: Mapped[dict | None] = mapped_column(JSONB)
+    extracted_metadata: Mapped[dict | None] = mapped_column(JSONB)
+    extracted_text_storage_key: Mapped[str | None] = mapped_column(String(512))
+    chunks_storage_key: Mapped[str | None] = mapped_column(String(512))
+    embedding_payload_storage_key: Mapped[str | None] = mapped_column(String(512))
+    processing_attempts: Mapped[int] = mapped_column(nullable=False, default=0)
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error_message: Mapped[str | None] = mapped_column(Text)
 
     user = relationship("User", back_populates="uploaded_documents")
     loan_application = relationship("LoanApplication", back_populates="uploaded_documents")
+    parent_document = relationship("UploadedDocument", remote_side="UploadedDocument.id")
 
 
 class Transaction(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, AuditFieldsMixin, Base):
