@@ -13,6 +13,7 @@ from app.models.domain import (
     Transaction,
     UploadedDocument,
 )
+from app.models.rag import EmbeddingCacheEntry, KnowledgeBase, RetrievalEvent, VectorChunk
 
 __all__ = [
     "AIReport",
@@ -21,11 +22,15 @@ __all__ = [
     "AuditLog",
     "Bank",
     "ChatHistory",
+    "EmbeddingCacheEntry",
     "FraudReport",
+    "KnowledgeBase",
     "LoanApplication",
     "RefreshToken",
+    "RetrievalEvent",
     "SystemMetric",
     "Transaction",
     "UploadedDocument",
     "User",
+    "VectorChunk",
 ]

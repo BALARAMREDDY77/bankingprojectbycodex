@@ -150,6 +150,20 @@ OCR supports native PDFs through `pdfplumber`, scanned/image PDFs through `PyMuP
 and image documents through Tesseract. The pipeline stores derived text, chunks, and embedding
 preparation payloads as artifacts rather than implementing RAG retrieval or AI orchestration.
 
+## RAG Foundation
+
+Phase 5 adds the scalable RAG substrate without business agents or LangGraph workflows:
+
+- pgvector-backed `knowledge_bases`, `vector_chunks`, and embedding cache tables
+- bank-specific retrieval contexts and metadata filters
+- semantic retrieval, BM25 retrieval, hybrid scoring, and lightweight reranking
+- PostgreSQL HNSW vector index and GIN text/metadata indexes
+- embedding service abstraction with cache-first behavior
+- retrieval observability through persisted retrieval events
+
+The backend retrieval endpoint is `POST /api/v1/rag/retrieve`. It is intended as an API-layer
+foundation for later product workflows, not as a frontend dashboard or autonomous agent.
+
 ## Engineering Notes
 
 This phase intentionally does not implement authentication, authorization, banking workflows,

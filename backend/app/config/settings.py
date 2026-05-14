@@ -64,6 +64,13 @@ class Settings(BaseSettings):
     document_chunk_size: int = Field(default=1200, alias="DOCUMENT_CHUNK_SIZE")
     document_chunk_overlap: int = Field(default=150, alias="DOCUMENT_CHUNK_OVERLAP")
     document_processing_max_retries: int = Field(default=3, alias="DOCUMENT_PROCESSING_MAX_RETRIES")
+    embedding_model_name: str = Field(default="local-deterministic-embedding", alias="EMBEDDING_MODEL_NAME")
+    embedding_dimension: int = Field(default=384, alias="EMBEDDING_DIMENSION")
+    embedding_cache_ttl_seconds: int = Field(default=2_592_000, alias="EMBEDDING_CACHE_TTL_SECONDS")
+    retrieval_default_top_k: int = Field(default=10, alias="RETRIEVAL_DEFAULT_TOP_K")
+    retrieval_semantic_weight: float = Field(default=0.65, alias="RETRIEVAL_SEMANTIC_WEIGHT")
+    retrieval_bm25_weight: float = Field(default=0.35, alias="RETRIEVAL_BM25_WEIGHT")
+    retrieval_rerank_weight: float = Field(default=0.15, alias="RETRIEVAL_RERANK_WEIGHT")
 
     @computed_field
     @property
