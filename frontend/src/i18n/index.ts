@@ -8,7 +8,30 @@ i18n.use(initReactI18next).init({
   },
   resources: {
     en: {
-      translation: {},
+      translation: {
+        appName: "Enterprise AI Banking",
+        dashboard: "Dashboard",
+        documents: "Documents",
+        loans: "Loan eligibility",
+        assistant: "AI assistant",
+        applications: "Applications",
+        analytics: "Analytics",
+        alerts: "Alerts",
+        profile: "Profile",
+      },
+    },
+    hi: {
+      translation: {
+        appName: "Enterprise AI Banking",
+        dashboard: "डैशबोर्ड",
+        documents: "दस्तावेज़",
+        loans: "ऋण पात्रता",
+        assistant: "AI सहायक",
+        applications: "आवेदन",
+        analytics: "विश्लेषण",
+        alerts: "अलर्ट",
+        profile: "प्रोफ़ाइल",
+      },
     },
   },
 });

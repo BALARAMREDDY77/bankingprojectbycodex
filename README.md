@@ -50,6 +50,24 @@ scripts/     Operational scripts reserved for later phases
 - `src/store`: global state preparation.
 - `src/i18n`, `src/styles`, `src/config`: localization, design tokens, and runtime config.
 
+## Customer Frontend
+
+Phase 8 adds the customer-facing fintech frontend:
+
+- login and registration screens
+- protected customer dashboard shell
+- bank selector and multilingual preference support
+- document upload UX with progress indication
+- loan eligibility gauges
+- AI chat assistant interface with streaming-ready service abstraction
+- application tracking timeline
+- analytics charts, fraud risk meters, transaction charts, and financial trend graphs
+- alerts center and profile/settings pages
+
+The UI uses React, TypeScript, TailwindCSS, shadcn-compatible primitives, Zustand, and Recharts.
+It is intentionally enterprise-oriented: compact navigation, accessible form labels, restrained
+visual styling, and modular feature folders.
+
 ## Local Development
 
 1. Copy environment values:
