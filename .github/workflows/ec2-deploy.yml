@@ -1,0 +1,119 @@
+name: EC2 Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "GitHub deployment environment"
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+      deploy_ref:
+        description: "Branch, tag, or commit SHA to deploy"
+        required: true
+        default: main
+      run_backup:
+        description: "Run the EC2 backup script before deployment"
+        required: true
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: ec2-deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }} EC2
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ inputs.environment }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate deployment inputs
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+          EC2_APP_DIR: ${{ vars.EC2_APP_DIR }}
+          DEPLOY_REF: ${{ inputs.deploy_ref }}
+        run: |
+          test -n "${EC2_HOST}"
+          test -n "${EC2_USER}"
+          test -n "${EC2_SSH_PRIVATE_KEY}"
+          test -n "${EC2_APP_DIR}"
+          test -n "${DEPLOY_REF}"
+          if [[ "${DEPLOY_REF}" == -* || ! "${DEPLOY_REF}" =~ ^[A-Za-z0-9._/@-]+$ ]]; then
+            echo "Invalid deploy_ref. Use a branch, tag, or SHA with alphanumerics, dots, slashes, underscores, at signs, or hyphens." >&2
+            exit 1
+          fi
+
+      - name: Configure SSH
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${EC2_SSH_PRIVATE_KEY}" > ~/.ssh/ec2_deploy_key
+          chmod 600 ~/.ssh/ec2_deploy_key
+          ssh-keyscan -H "${EC2_HOST}" >> ~/.ssh/known_hosts
+
+      - name: Upload deployment scripts
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_APP_DIR: ${{ vars.EC2_APP_DIR }}
+        run: |
+          remote_script_dir="$(printf '%q' "${EC2_APP_DIR}/scripts/deployment")"
+          ssh -i ~/.ssh/ec2_deploy_key "${EC2_USER}@${EC2_HOST}" "mkdir -p ${remote_script_dir}"
+          scp -i ~/.ssh/ec2_deploy_key \
+            scripts/deployment/ec2-remote-deploy.sh \
+            scripts/deployment/ec2-healthcheck.sh \
+            scripts/deployment/ec2-backup.sh \
+            scripts/deployment/ec2-rollback.sh \
+            "${EC2_USER}@${EC2_HOST}:${EC2_APP_DIR}/scripts/deployment/"
+          ssh -i ~/.ssh/ec2_deploy_key "${EC2_USER}@${EC2_HOST}" "chmod 700 ${remote_script_dir}/*.sh"
+
+      - name: Run remote deployment
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_APP_DIR: ${{ vars.EC2_APP_DIR }}
+          DEPLOY_REF: ${{ inputs.deploy_ref }}
+          DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+          RUN_BACKUP: ${{ inputs.run_backup }}
+          PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+        run: |
+          remote_app_dir="$(printf '%q' "${EC2_APP_DIR}")"
+          remote_deploy_ref="$(printf '%q' "${DEPLOY_REF}")"
+          remote_environment="$(printf '%q' "${DEPLOY_ENVIRONMENT}")"
+          remote_run_backup="$(printf '%q' "${RUN_BACKUP}")"
+          remote_public_base_url="$(printf '%q' "${PUBLIC_BASE_URL}")"
+          ssh -i ~/.ssh/ec2_deploy_key "${EC2_USER}@${EC2_HOST}" \
+            "APP_DIR=${remote_app_dir} DEPLOY_REF=${remote_deploy_ref} DEPLOY_ENVIRONMENT=${remote_environment} RUN_BACKUP=${remote_run_backup} PUBLIC_BASE_URL=${remote_public_base_url} bash ${remote_app_dir}/scripts/deployment/ec2-remote-deploy.sh"
+
+      - name: Final remote health validation
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_APP_DIR: ${{ vars.EC2_APP_DIR }}
+          PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+        run: |
+          remote_app_dir="$(printf '%q' "${EC2_APP_DIR}")"
+          remote_public_base_url="$(printf '%q' "${PUBLIC_BASE_URL}")"
+          ssh -i ~/.ssh/ec2_deploy_key "${EC2_USER}@${EC2_HOST}" \
+            "APP_DIR=${remote_app_dir} PUBLIC_BASE_URL=${remote_public_base_url} bash ${remote_app_dir}/scripts/deployment/ec2-healthcheck.sh"

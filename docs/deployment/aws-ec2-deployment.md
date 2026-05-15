@@ -108,6 +108,59 @@ To deploy a specific branch:
 DEPLOY_BRANCH=codex/phase-11e-ec2-deployment bash scripts/deployment/ec2-deploy.sh
 ```
 
+## Automated GitHub Actions Deployment
+
+Phase 12D adds a manual GitHub Actions workflow named `EC2 Deployment`. It connects to the EC2
+host over SSH, uploads the deployment helpers, checks out the requested branch, tag, or SHA on the
+server, runs an optional backup, updates containers with Docker Compose, runs migrations, and
+validates health through Nginx and the backend container.
+
+Configure these GitHub environment secrets:
+
+| Name | Purpose |
+| --- | --- |
+| `EC2_HOST` | Public DNS name or IP address of the EC2 instance. |
+| `EC2_USER` | SSH user, usually `ubuntu`. |
+| `EC2_SSH_PRIVATE_KEY` | Private key authorized for the deployment user. |
+
+Configure these GitHub environment variables:
+
+| Name | Purpose |
+| --- | --- |
+| `EC2_APP_DIR` | Repository path on the server, usually `/opt/enterprise-ai-banking`. |
+| `PUBLIC_BASE_URL` | Health-check base URL, for example `http://ec2-public-dns`. |
+
+The workflow is intentionally `workflow_dispatch` only. Use protected GitHub environments for
+production approval gates.
+
+### Deployment Order
+
+The remote deployment script uses a dependency-aware restart sequence:
+
+1. record rollback metadata
+2. optionally run backups
+3. fetch the requested Git ref
+4. validate the Compose model
+5. build images on the EC2 host
+6. ensure PostgreSQL and Redis are running
+7. restart backend
+8. run Alembic migrations
+9. restart frontend
+10. restart Nginx
+11. run health checks
+
+This is a single-host Docker Compose strategy, not an autoscaling rolling deployment. It reduces
+downtime by restarting services in order and keeping data services stable.
+
+### Rollback
+
+The deployment script writes rollback metadata to `.deploy/rollback.env`. To roll back manually:
+
+```bash
+cd /opt/enterprise-ai-banking
+bash scripts/deployment/ec2-rollback.sh
+```
+
 ## Health Checks
 
 Run:
