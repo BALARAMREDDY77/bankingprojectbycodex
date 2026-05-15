@@ -58,6 +58,7 @@ class AlertStatus(StrEnum):
     OPEN = "open"
     ACKNOWLEDGED = "acknowledged"
     RESOLVED = "resolved"
+    DISMISSED = "dismissed"
 
 
 class ChatRole(StrEnum):
@@ -70,3 +71,51 @@ class AgentTraceStatus(StrEnum):
     STARTED = "started"
     SUCCEEDED = "succeeded"
     FAILED = "failed"
+
+
+class EventType(StrEnum):
+    FRAUD_DETECTION = "fraud_detection"
+    SUSPICIOUS_TRANSACTION = "suspicious_transaction"
+    DOCUMENT_VERIFICATION_FAILED = "document_verification_failed"
+    AI_CONFIDENCE_FAILED = "ai_confidence_failed"
+    SUSPICIOUS_LOGIN = "suspicious_login"
+    RISK_THRESHOLD_VIOLATED = "risk_threshold_violated"
+    ESCALATION_TRIGGERED = "escalation_triggered"
+    KYC_COMPLETE = "kyc_complete"
+    FRAUD_ANALYSIS_RUNNING = "fraud_analysis_running"
+    ELIGIBILITY_GENERATED = "eligibility_generated"
+
+
+class EventStatus(StrEnum):
+    RECEIVED = "received"
+    PROCESSING = "processing"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class NotificationChannel(StrEnum):
+    EMAIL = "email"
+    SMS = "sms"
+    IN_APP = "in_app"
+
+
+class NotificationStatus(StrEnum):
+    PENDING = "pending"
+    SENT = "sent"
+    FAILED = "failed"
+    RETRYING = "retrying"
+
+
+class EscalationStatus(StrEnum):
+    OPEN = "open"
+    ASSIGNED = "assigned"
+    OVERRIDDEN = "overridden"
+    CLOSED = "closed"
+
+
+class QueueTaskStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    RETRYING = "retrying"

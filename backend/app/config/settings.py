@@ -86,6 +86,10 @@ class Settings(BaseSettings):
     langsmith_project: str = Field(default="enterprise-ai-banking", alias="LANGSMITH_PROJECT")
     langsmith_api_key: str | None = Field(default=None, alias="LANGSMITH_API_KEY")
     observability_refresh_seconds: int = Field(default=15, alias="OBSERVABILITY_REFRESH_SECONDS")
+    realtime_queue_max_attempts: int = Field(default=3, alias="REALTIME_QUEUE_MAX_ATTEMPTS")
+    realtime_worker_timeout_seconds: int = Field(default=120, alias="REALTIME_WORKER_TIMEOUT_SECONDS")
+    realtime_stream_rate_limit_per_minute: int = Field(default=120, alias="REALTIME_STREAM_RATE_LIMIT_PER_MINUTE")
+    notification_default_locale: str = Field(default="en", alias="NOTIFICATION_DEFAULT_LOCALE")
 
     @computed_field
     @property

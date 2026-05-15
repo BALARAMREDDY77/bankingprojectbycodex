@@ -14,8 +14,14 @@ from app.models.enums import (
     ChatRole,
     DocumentStatus,
     DocumentType,
+    EscalationStatus,
+    EventStatus,
+    EventType,
     FraudReportStatus,
     LoanApplicationStatus,
+    NotificationChannel,
+    NotificationStatus,
+    QueueTaskStatus,
     Severity,
     TransactionDirection,
     TransactionStatus,
@@ -216,11 +222,15 @@ class Alert(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, AuditFieldsMix
         Enum(AlertStatus, name="alert_status"), nullable=False, default=AlertStatus.OPEN
     )
     message: Mapped[str] = mapped_column(Text, nullable=False)
+    priority_score: Mapped[int] = mapped_column(nullable=False, default=0)
+    bank_id: Mapped[PyUUID | None] = mapped_column(ForeignKey("banks.id"), index=True)
+    event_log_id: Mapped[PyUUID | None] = mapped_column(ForeignKey("event_logs.id"), index=True)
     acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     user = relationship("User", back_populates="alerts")
     fraud_report = relationship("FraudReport", back_populates="alerts")
+    bank = relationship("Bank")
 
 
 class AgentTrace(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, AuditFieldsMixin, Base):
@@ -255,3 +265,92 @@ class SystemMetric(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, AuditFi
     source: Mapped[str] = mapped_column(String(128), nullable=False)
     dimensions: Mapped[dict | None] = mapped_column(JSONB)
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+
+
+class EventLog(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "event_logs"
+    __table_args__ = (
+        Index("ix_event_logs_type_status", "event_type", "status"),
+        Index("ix_event_logs_bank_created", "bank_id", "created_at"),
+        Index("ix_event_logs_correlation", "correlation_id"),
+        Index("ix_event_logs_idempotency", "idempotency_key", unique=True),
+    )
+
+    event_type: Mapped[EventType] = mapped_column(Enum(EventType, name="event_type"), nullable=False)
+    status: Mapped[EventStatus] = mapped_column(
+        Enum(EventStatus, name="event_status"), nullable=False, default=EventStatus.RECEIVED
+    )
+    bank_id: Mapped[PyUUID | None] = mapped_column(ForeignKey("banks.id"), index=True)
+    user_id: Mapped[PyUUID | None] = mapped_column(ForeignKey("users.id"), index=True)
+    correlation_id: Mapped[str | None] = mapped_column(String(64), index=True)
+    idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    payload: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    metadata_json: Mapped[dict | None] = mapped_column(JSONB)
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error_message: Mapped[str | None] = mapped_column(Text)
+
+
+class NotificationDelivery(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "notification_deliveries"
+    __table_args__ = (
+        Index("ix_notification_deliveries_user_status", "user_id", "status"),
+        Index("ix_notification_deliveries_alert_channel", "alert_id", "channel"),
+    )
+
+    alert_id: Mapped[PyUUID | None] = mapped_column(ForeignKey("alerts.id"), index=True)
+    event_log_id: Mapped[PyUUID | None] = mapped_column(ForeignKey("event_logs.id"), index=True)
+    user_id: Mapped[PyUUID | None] = mapped_column(ForeignKey("users.id"), index=True)
+    channel: Mapped[NotificationChannel] = mapped_column(
+        Enum(NotificationChannel, name="notification_channel"), nullable=False
+    )
+    status: Mapped[NotificationStatus] = mapped_column(
+        Enum(NotificationStatus, name="notification_status"), nullable=False, default=NotificationStatus.PENDING
+    )
+    recipient: Mapped[str] = mapped_column(String(320), nullable=False)
+    locale: Mapped[str] = mapped_column(String(16), nullable=False, default="en")
+    subject: Mapped[str | None] = mapped_column(String(255))
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    provider_message_id: Mapped[str | None] = mapped_column(String(128))
+    attempt_count: Mapped[int] = mapped_column(nullable=False, default=0)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error_message: Mapped[str | None] = mapped_column(Text)
+
+
+class EscalationHistory(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "escalation_history"
+    __table_args__ = (
+        Index("ix_escalation_history_status_reviewer", "status", "assigned_reviewer_id"),
+        Index("ix_escalation_history_alert", "alert_id"),
+    )
+
+    alert_id: Mapped[PyUUID] = mapped_column(ForeignKey("alerts.id"), nullable=False)
+    event_log_id: Mapped[PyUUID | None] = mapped_column(ForeignKey("event_logs.id"))
+    assigned_reviewer_id: Mapped[PyUUID | None] = mapped_column(ForeignKey("users.id"), index=True)
+    status: Mapped[EscalationStatus] = mapped_column(
+        Enum(EscalationStatus, name="escalation_status"), nullable=False, default=EscalationStatus.OPEN
+    )
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    override_reason: Mapped[str | None] = mapped_column(Text)
+    assigned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class QueueTaskStatusRecord(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "queue_task_status"
+    __table_args__ = (
+        Index("ix_queue_task_status_queue_status", "queue_name", "status"),
+        Index("ix_queue_task_status_correlation", "correlation_id"),
+    )
+
+    queue_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    task_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    status: Mapped[QueueTaskStatus] = mapped_column(
+        Enum(QueueTaskStatus, name="queue_task_status_enum"), nullable=False
+    )
+    correlation_id: Mapped[str | None] = mapped_column(String(64))
+    payload: Mapped[dict | None] = mapped_column(JSONB)
+    attempt_count: Mapped[int] = mapped_column(nullable=False, default=0)
+    max_attempts: Mapped[int] = mapped_column(nullable=False, default=3)
+    latency_ms: Mapped[int | None] = mapped_column()
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error_message: Mapped[str | None] = mapped_column(Text)

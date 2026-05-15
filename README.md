@@ -252,6 +252,35 @@ The observability APIs are restricted to `admin`, `employee`, and `fraud_reviewe
 The frontend uses static fallback demo data for visual continuity while the API integration layer
 is available for live data wiring.
 
+## Realtime Systems And Alerts
+
+Phase 10 adds event-driven realtime infrastructure without Kafka, Kubernetes, microservices, or
+external notification providers:
+
+- Redis-backed queues for event workflows and background jobs
+- event log persistence with idempotency keys for replay protection
+- realtime fraud alert creation, prioritization, acknowledgement, and dismissal
+- anomaly triggers for suspicious transactions, document verification failures, low AI confidence,
+  suspicious logins, and risk threshold violations
+- human escalation history, reviewer assignment, and manual override support
+- provider-agnostic SMS/email/in-app notification architecture using mock providers
+- queue monitoring and retry tracking
+- RBAC-protected SSE streams for live fraud feeds and admin dashboard updates
+- structured event tracing, latency-friendly queue records, and correlation IDs
+
+Realtime APIs are exposed under `/api/v1/realtime`:
+
+- `POST /events`
+- `GET /alerts`
+- `POST /alerts/{alert_id}/acknowledge`
+- `POST /alerts/{alert_id}/dismiss`
+- `POST /escalations`
+- `POST /escalations/{escalation_id}/override`
+- `GET /queues/{queue_name}`
+- `GET /streams/{channel}`
+
+The admin frontend includes a realtime alerts page at `/admin/realtime`.
+
 ## Engineering Notes
 
 This phase intentionally does not implement authentication, authorization, banking workflows,

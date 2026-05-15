@@ -9,6 +9,7 @@ import { BankAnalyticsPage } from "@/features/admin/pages/BankAnalyticsPage";
 import { FraudAnalyticsPage } from "@/features/admin/pages/FraudAnalyticsPage";
 import { RiskTrendPage } from "@/features/admin/pages/RiskTrendPage";
 import { SecurityEventsPage } from "@/features/admin/pages/SecurityEventsPage";
+import { RealtimeAlertsPage } from "@/features/admin/pages/RealtimeAlertsPage";
 import { AlertsPage } from "@/features/alerts/AlertsPage";
 import { ApplicationTrackingPage } from "@/features/applications/ApplicationTrackingPage";
 import { AssistantPage } from "@/features/assistant/AssistantPage";
@@ -104,6 +105,10 @@ export const router = createBrowserRouter([
   {
     path: "/admin/security",
     element: <AdminRoute><AdminShell><SecurityEventsPage /></AdminShell></AdminRoute>,
+  },
+  {
+    path: "/admin/realtime",
+    element: <AdminRoute><AdminShell><RealtimeAlertsPage /></AdminShell></AdminRoute>,
   },
   {
     path: "/admin/banks",

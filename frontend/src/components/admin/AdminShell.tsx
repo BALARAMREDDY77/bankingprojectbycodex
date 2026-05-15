@@ -1,4 +1,4 @@
-import { Activity, Bell, Bot, ClipboardList, Gauge, Landmark, Search, ShieldAlert } from "lucide-react";
+import { Activity, Bell, Bot, ClipboardList, Gauge, Landmark, RadioTower, Search, ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 
@@ -10,6 +10,7 @@ const adminNav = [
   { to: "/admin/ai", label: "AI metrics", icon: Bot },
   { to: "/admin/traces", label: "Agent traces", icon: ClipboardList },
   { to: "/admin/security", label: "Security events", icon: Bell },
+  { to: "/admin/realtime", label: "Realtime alerts", icon: RadioTower },
   { to: "/admin/banks", label: "Bank analytics", icon: Landmark },
   { to: "/admin/risk", label: "Risk trends", icon: Gauge },
 ];
