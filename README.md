@@ -106,6 +106,14 @@ and firewall recommendations.
 
 See `docs/deployment/aws-ec2-deployment.md`.
 
+## CI/CD Hardening
+
+Phase 12E documents production hardening guidance for the backend CI, frontend CI, Docker build,
+and EC2 deployment workflows, including secrets management, deployment safety, rollback, Docker
+security, and fintech readiness checklists.
+
+See `docs/deployment/cicd-production-hardening.md`.
+
 ## Environment Variables
 
 - `APP_ENV`: `development`, `staging`, `production`, or `test`.
