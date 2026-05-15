@@ -235,6 +235,23 @@ workflow_name = banking_agent_review
 
 No fake banking integrations are included.
 
+## Admin Observability
+
+Phase 9 adds an enterprise admin monitoring and analytics layer:
+
+- fraud analytics and suspicious user monitoring
+- AI metrics, latency monitoring, and agent execution traces
+- security event monitoring and audit log APIs
+- application metrics, risk trends, and bank-wise analytics
+- LangSmith configuration metadata and tracing readiness
+- role-restricted observability APIs under `/api/v1/admin/observability`
+- admin frontend routes under `/admin`
+- chart visualizations, filtering/search-ready layouts, and realtime NDJSON metric stream
+
+The observability APIs are restricted to `admin`, `employee`, and `fraud_reviewer` roles.
+The frontend uses static fallback demo data for visual continuity while the API integration layer
+is available for live data wiring.
+
 ## Engineering Notes
 
 This phase intentionally does not implement authentication, authorization, banking workflows,

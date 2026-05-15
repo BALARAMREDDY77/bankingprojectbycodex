@@ -1,4 +1,4 @@
-import { Bell, Bot, ChartNoAxesCombined, FileUp, Gauge, Home, ListChecks, Settings } from "lucide-react";
+import { Bell, Bot, ChartNoAxesCombined, FileUp, Gauge, Home, ListChecks, ShieldCheck, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 
@@ -14,6 +14,7 @@ const navItems = [
   { to: "/app/analytics", label: "Analytics", icon: ChartNoAxesCombined },
   { to: "/app/alerts", label: "Alerts", icon: Bell },
   { to: "/app/profile", label: "Settings", icon: Settings },
+  { to: "/admin", label: "Admin", icon: ShieldCheck },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {

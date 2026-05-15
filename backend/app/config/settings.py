@@ -81,6 +81,11 @@ class Settings(BaseSettings):
     orchestration_confidence_threshold: float = Field(
         default=0.7, alias="ORCHESTRATION_CONFIDENCE_THRESHOLD"
     )
+    langsmith_tracing: bool = Field(default=False, alias="LANGSMITH_TRACING")
+    langsmith_endpoint: str = Field(default="https://api.smith.langchain.com", alias="LANGSMITH_ENDPOINT")
+    langsmith_project: str = Field(default="enterprise-ai-banking", alias="LANGSMITH_PROJECT")
+    langsmith_api_key: str | None = Field(default=None, alias="LANGSMITH_API_KEY")
+    observability_refresh_seconds: int = Field(default=15, alias="OBSERVABILITY_REFRESH_SECONDS")
 
     @computed_field
     @property
