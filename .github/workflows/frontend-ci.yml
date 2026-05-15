@@ -1,0 +1,112 @@
+name: Frontend CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - "codex/**"
+    paths:
+      - ".github/workflows/frontend-ci.yml"
+      - "frontend/**"
+  push:
+    branches:
+      - main
+      - "codex/**"
+    paths:
+      - ".github/workflows/frontend-ci.yml"
+      - "frontend/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NODE_VERSION: "22"
+  VITE_APP_ENV: production
+  VITE_API_BASE_URL: /api/v1
+  VITE_LOG_LEVEL: warn
+
+jobs:
+  quality-and-build:
+    name: Quality and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            frontend/package.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: |
+          if [[ -f package-lock.json ]]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Validate frontend environment
+        working-directory: frontend
+        run: |
+          node --input-type=module <<'JS'
+          const required = ["VITE_APP_ENV", "VITE_API_BASE_URL", "VITE_LOG_LEVEL"];
+          for (const key of required) {
+            if (!process.env[key]) {
+              throw new Error(`Missing ${key}`);
+            }
+          }
+          if (process.env.VITE_APP_ENV !== "production") {
+            throw new Error("Frontend CI must validate the production build environment.");
+          }
+          console.log("Frontend production environment validated.");
+          JS
+
+      - name: Lint frontend
+        working-directory: frontend
+        run: npm run lint -- --max-warnings=0
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Validate production build artifacts
+        working-directory: frontend
+        run: |
+          test -s dist/index.html
+          test -d dist/assets
+          find dist/assets -type f | grep -q .
+
+      - name: Smoke test production preview
+        working-directory: frontend
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/frontend-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill ${preview_pid}' EXIT
+
+          for attempt in {1..30}; do
+            if curl --fail --silent --show-error http://127.0.0.1:4173/ >/tmp/frontend-preview.html; then
+              grep -q '<div id="root"></div>' /tmp/frontend-preview.html
+              exit 0
+            fi
+            sleep 1
+          done
+
+          cat /tmp/frontend-preview.log
+          exit 1
