@@ -98,6 +98,14 @@ docker compose -f docker-compose.prod.yml up --build -d
 Production values must be supplied through `.env` or the deployment secret manager. Do not
 commit real secrets.
 
+## AWS EC2 Deployment
+
+Phase 11E adds a Docker Compose deployment path for Ubuntu EC2 hosts. The guide covers secure
+host setup, Docker installation, environment configuration, deployment, health checks, backups,
+and firewall recommendations.
+
+See `docs/deployment/aws-ec2-deployment.md`.
+
 ## Environment Variables
 
 - `APP_ENV`: `development`, `staging`, `production`, or `test`.
